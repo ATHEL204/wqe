@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/playfair-display";
+
+@theme {
+  --color-plum: #6140A5;
+  --color-plum-dark: #3D2570;
+  --color-gold: #D4AF77;
+  --color-lilac: #F5F1FA;
+  --color-ink: #171717;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-serif: "Playfair Display Variable", Georgia, serif;
+}
+
+@layer base {
+  body { @apply bg-white text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-serif tracking-tight; text-wrap: balance; }
+  h1 { @apply text-4xl sm:text-5xl leading-tight; }
+  h2 { @apply text-2xl sm:text-3xl; }
+  h3 { @apply text-lg; }
+  :focus-visible { outline: 3px solid var(--color-gold); outline-offset: 2px; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-6xl px-5; }
+  .btn { @apply inline-flex items-center justify-center rounded-md bg-plum px-5 py-2.5 text-sm font-semibold text-white hover:bg-plum-dark cursor-pointer; }
+  .btn-quiet { @apply inline-flex items-center justify-center rounded-md border border-plum/30 px-4 py-2 text-sm font-semibold text-plum hover:bg-lilac cursor-pointer; }
+  .field { @apply w-full min-w-0 rounded-md border border-ink/20 bg-white px-3 py-2.5 text-sm; }
+  .label { @apply flex flex-col gap-1 text-sm font-medium; }
+  .panel { @apply rounded-lg border border-plum/15 p-5; }
+  .row { @apply flex flex-wrap items-center justify-between gap-3 border-b border-ink/10 py-4; }
+}
+
+/* Woven strip cloth: the cover art for every vendor, tinted by --weave. */
+.weave {
+  background-color: var(--weave, #6140A5);
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 26px, #D4AF77 26px 29px, transparent 29px 34px, #ffffff38 34px 46px, transparent 46px 62px, #17171755 62px 74px),
+    repeating-linear-gradient(0deg, #ffffff14 0 2px, transparent 2px 5px);
+}
