@@ -36,7 +36,7 @@ export default async function VendorDashboard({ searchParams }: { searchParams: 
                 {b.status === "PENDING" && <><StatusButton id={b.id} to="ACCEPTED" label="Accept" /><StatusButton id={b.id} to="DECLINED" label="Decline" /></>}
                 {b.status === "ACCEPTED" && <StatusButton id={b.id} to="CONFIRMED" label="Mark payment received" />}
                 {b.status === "CONFIRMED" && b.endTime <= new Date() && <StatusButton id={b.id} to="COMPLETED" label="Mark completed" />}
-                {["ACCEPTED", "CONFIRMED"].includes(b.status) && <StatusButton id={b.id} to="CANCELLED" label="Cancel" />}
+                {(b.status === "ACCEPTED" || (b.status === "CONFIRMED" && b.startTime > new Date())) && <StatusButton id={b.id} to="CANCELLED" label="Cancel" />}
               </div>
             </div>
           ))}
@@ -62,6 +62,7 @@ export default async function VendorDashboard({ searchParams }: { searchParams: 
         </div>
         <form action={saveProfile} className="panel flex flex-col gap-3 self-start">
           <h2>Business profile</h2>
+          {v?.status === "APPROVED" && <p className="text-sm text-ink/60">Changing your business name or category hides your profile until an admin approves it again.</p>}
           <label className="label">Business name<input name="businessName" required defaultValue={v?.businessName} className="field" /></label>
           <label className="label">Category<select name="categoryId" defaultValue={v?.categoryId} className="field">{categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
           <label className="label">City<select name="city" defaultValue={v?.city} className="field">{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>

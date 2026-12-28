@@ -30,7 +30,8 @@ export default async function Customer({ searchParams }: { searchParams: Promise
                 <Link className="font-semibold" href={`/vendors/${b.service.vendorId}`}>{b.service.vendor.businessName}</Link> <Status s={b.status} />
                 <p className="text-sm text-ink/60">{b.service.title} for {b.event.title}, {day(b.startTime)} at {time(b.startTime)}, {naira(b.amount)}</p>
               </div>
-              {["PENDING", "ACCEPTED", "CONFIRMED"].includes(b.status) && <StatusButton id={b.id} to="CANCELLED" label="Cancel booking" />}
+              {(["PENDING", "ACCEPTED"].includes(b.status) || (b.status === "CONFIRMED" && b.startTime > new Date())) && <StatusButton id={b.id} to="CANCELLED" label="Cancel booking" />}
+              {b.status === "CONFIRMED" && b.endTime <= new Date() && <StatusButton id={b.id} to="COMPLETED" label="Mark completed" />}
               {b.status === "COMPLETED" && !b.review && (
                 <form action={addReview} className="flex w-full flex-wrap gap-2">
                   <input type="hidden" name="bookingId" value={b.id} />

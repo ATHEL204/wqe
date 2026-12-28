@@ -122,8 +122,10 @@ export async function saveProfile(f: FormData) {
     categoryId: z.string(), capacity: z.coerce.number().int().min(1).max(20),
   }), f, "/vendor");
   const old = await db.vendor.findUnique({ where: { userId: user.id } });
-  // A rejected vendor goes back into the approval queue after editing.
-  const resubmit = old?.status === "REJECTED" ? { status: "PENDING" as const } : {};
+  // Admin approval covers the business name and category: changing either, or
+  // editing a rejected profile, sends it back into the approval queue.
+  const review = old && (old.status === "REJECTED" || old.businessName !== d.businessName || old.categoryId !== d.categoryId);
+  const resubmit = review ? { status: "PENDING" as const } : {};
   await db.vendor.upsert({ where: { userId: user.id }, create: { ...d, userId: user.id }, update: { ...d, ...resubmit } });
   revalidatePath("/vendor");
 }

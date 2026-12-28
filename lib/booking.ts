@@ -60,10 +60,14 @@ export async function changeStatus(actor: Actor, bookingId: string, next: Bookin
     const allowed =
       (isVendor && b.status === "PENDING" && (next === "ACCEPTED" || next === "DECLINED")) ||
       (isVendor && b.status === "ACCEPTED" && next === "CONFIRMED") ||
-      (isVendor && b.status === "CONFIRMED" && next === "COMPLETED" && b.endTime <= new Date()) ||
-      (next === "CANCELLED" && ["PENDING", "ACCEPTED", "CONFIRMED"].includes(b.status));
+      (b.status === "CONFIRMED" && next === "COMPLETED" && b.endTime <= new Date()) ||
+      // Unpaid bookings can be dropped any time; paid ones only before they start,
+      // so neither side can erase an event that already happened (or its review).
+      (next === "CANCELLED" &&
+        ((isOwner && b.status === "PENDING") || b.status === "ACCEPTED" || (b.status === "CONFIRMED" && b.startTime > new Date())));
     if (!allowed) throw new BookingError("That change isn't allowed for this booking right now.");
     if (next === "ACCEPTED") {
+      if (found.service.vendor.status !== "APPROVED") throw new BookingError("Your profile must be approved before you can accept requests.");
       if (b.startTime <= new Date()) throw new BookingError("This request has expired.");
       await assertFree(tx, found.service.vendorId, b.startTime, b.endTime);
     }
